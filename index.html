@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="Stockly - aplikasi pencatatan inventaris modern">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="css/index.css">
+  <script src="js/index.js" defer></script>
+  <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js');</script>
+  <title>Stockly — Inventaris Pintar</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><div class="brand-mark">S</div><div><strong>Stockly</strong><span>Smart Inventory</span></div></div>
+      <nav class="nav"><button class="nav-item active" data-page="dashboard"><span>⌂</span> Dashboard</button><button class="nav-item" data-page="products"><span>▦</span> Data Barang</button><button class="nav-item" data-page="transactions"><span>↕</span> Transaksi</button></nav>
+      <div class="side-note"><div class="pulse"></div><div><b>Mode offline</b><small>Data tersimpan di perangkat</small></div></div>
+      <div class="sidebar-footer">Stockly v1.0<br><span>Siap untuk bisnis kamu</span></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button class="icon-btn menu-btn" id="menuBtn">☰</button><div class="mobile-brand"><div class="brand-mark">S</div><strong>Stockly</strong></div><div class="top-actions"><button class="icon-btn" id="themeBtn" title="Ubah tema">☼</button><div class="avatar">AD</div></div></header>
+      <section class="content">
+        <div class="page-head"><div><p class="eyebrow">SELAMAT DATANG KEMBALI 👋</p><h1 id="pageTitle">Dashboard</h1><p class="muted" id="pageSubtitle">Pantau inventaris kamu dalam satu tampilan.</p></div><div class="head-actions"><button class="btn btn-outline" id="scanBtn">⌁ <span>Scan Kode</span></button><button class="btn btn-primary" id="addBtn">＋ <span>Tambah Barang</span></button></div></div>
+
+        <div id="dashboardPage" class="page">
+          <div class="stats-grid"><article class="stat-card"><div class="stat-icon purple">▦</div><div><span>Total Barang</span><strong id="totalProducts">0</strong><small class="trend">Semua item terdaftar</small></div></article><article class="stat-card"><div class="stat-icon blue">◈</div><div><span>Total Stok</span><strong id="totalStock">0</strong><small class="trend">Unit tersedia</small></div></article><article class="stat-card"><div class="stat-icon orange">!</div><div><span>Stok Menipis</span><strong id="lowStock">0</strong><small class="warning-text">Perlu segera diisi</small></div></article><article class="stat-card"><div class="stat-icon green">↗</div><div><span>Aktivitas Hari Ini</span><strong id="todayActivity">0</strong><small class="trend">Transaksi tercatat</small></div></article></div>
+          <div class="dashboard-grid"><section class="panel chart-panel"><div class="panel-head"><div><h2>Ringkasan Stok</h2><p class="muted">Komposisi stok berdasarkan kategori</p></div><span class="date-pill" id="currentDate"></span></div><div class="chart-area"><div class="donut" id="donut"><div><strong id="donutTotal">0</strong><span>unit</span></div></div><div class="legend" id="legend"></div></div></section><section class="panel activity-panel"><div class="panel-head"><div><h2>Aktivitas Terbaru</h2><p class="muted">Perubahan stok terakhir</p></div><button class="text-btn" data-page="transactions">Lihat semua →</button></div><div id="recentActivity" class="activity-list"></div></section></div>
+          <section class="panel"><div class="panel-head"><div><h2>Stok Menipis</h2><p class="muted">Segera lakukan restock untuk barang berikut</p></div><button class="text-btn" data-page="products">Kelola barang →</button></div><div id="lowStockList" class="table-wrap"></div></section>
+        </div>
+
+        <div id="productsPage" class="page hidden"><section class="panel"><div class="panel-head product-toolbar"><div><h2>Data Barang</h2><p class="muted">Kelola semua item inventaris kamu</p></div><div class="toolbar"><label class="search">⌕<input id="searchInput" placeholder="Cari barang atau kode..."></label><select id="categoryFilter"><option value="all">Semua kategori</option></select></div></div><div id="productsTable" class="table-wrap"></div></section></div>
+        <div id="transactionsPage" class="page hidden"><section class="panel"><div class="panel-head"><div><h2>Riwayat Transaksi</h2><p class="muted">Catatan perubahan stok</p></div><button class="btn btn-outline" id="clearHistoryBtn">Hapus riwayat</button></div><div id="transactionsTable" class="table-wrap"></div></section></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="productModal"><div class="modal"><div class="modal-head"><div><p class="eyebrow">INVENTARIS</p><h2 id="modalTitle">Tambah Barang</h2></div><button class="close-btn" data-close>×</button></div><form id="productForm"><input type="hidden" id="productId"><div class="form-grid"><label>Nama barang<input id="nameInput" required placeholder="Contoh: Kopi Arabika"></label><label>Kode barcode / QR<input id="codeInput" required placeholder="Scan atau ketik kode"></label><label>Kategori<select id="categoryInput" required><option value="Elektronik">Elektronik</option><option value="Makanan">Makanan</option><option value="Minuman">Minuman</option><option value="Pakaian">Pakaian</option><option value="Lainnya">Lainnya</option></select></label><label>Lokasi penyimpanan<input id="locationInput" placeholder="Contoh: Rak A1"></label><label>Jumlah stok<input id="stockInput" type="number" min="0" required placeholder="0"></label><label>Stok minimum<input id="minStockInput" type="number" min="0" required placeholder="5"></label></div><div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Batal</button><button class="btn btn-primary" type="submit">Simpan Barang</button></div></form></div></div>
+  <div class="modal-backdrop hidden" id="stockModal"><div class="modal small-modal"><div class="modal-head"><div><p class="eyebrow">UPDATE STOK</p><h2 id="stockModalTitle">Tambah stok</h2></div><button class="close-btn" data-close>×</button></div><form id="stockForm"><input type="hidden" id="stockProductId"><label>Jumlah<input id="stockAmount" type="number" min="1" required placeholder="Masukkan jumlah"></label><label>Keterangan<input id="stockNote" placeholder="Contoh: Restock supplier"></label><div class="modal-actions"><button type="button" class="btn btn-ghost" data-close>Batal</button><button class="btn btn-primary" type="submit">Simpan perubahan</button></div></form></div></div>
+  <div class="modal-backdrop hidden" id="scannerModal"><div class="modal scanner-modal"><div class="modal-head"><div><p class="eyebrow">SCANNER</p><h2>Scan barcode / QR</h2></div><button class="close-btn" data-close>×</button></div><div class="scanner-box"><video id="video" playsinline></video><div class="scan-line"></div><span class="scanner-corner"></span></div><p id="scanStatus" class="muted center">Arahkan kamera ke kode barang</p><div class="manual-scan"><input id="manualCode" placeholder="Atau masukkan kode manual"><button class="btn btn-primary" id="useManual">Gunakan</button></div></div></div>
+  <div class="toast" id="toast"></div>
+</body>
+</html>

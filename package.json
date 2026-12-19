@@ -1,0 +1,19 @@
+{
+  "name": "stockly-inventory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi inventaris Stockly untuk Android dan web",
+  "scripts": {
+    "prepare:web": "rm -rf www && mkdir -p www && cp index.html manifest.json service-worker.js icon.svg www/ && cp -R css js www/",
+    "cap:add:android": "npm run prepare:web && cap add android",
+    "cap:sync": "npm run prepare:web && cap sync android",
+    "android:debug": "npm run cap:sync && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/cli": "^7.4.3"
+  }
+}
